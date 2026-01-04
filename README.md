@@ -1,36 +1,188 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Chat App - Slack-like Chat Application
 
-## Getting Started
+A modern, real-time chat application built with Next.js, featuring workspaces, channels, and real-time messaging.
 
-First, run the development server:
+## Features
+
+- 🔐 **Authentication** - User registration and login
+- 🏢 **Workspaces** - Multiple workspaces support
+- channel **Channels** - Public and private channels
+- 💬 **Real-time Messaging** - Socket.io powered real-time chat
+- 🎨 **Modern UI** - Clean, responsive interface built with Tailwind CSS
+- 📦 **State Management** - Zustand for client-side state
+- 🗄️ **Database** - PostgreSQL with Prisma ORM
+
+## Tech Stack
+
+- **Framework**: Next.js 16 (App Router)
+- **Language**: TypeScript
+- **Styling**: Tailwind CSS
+- **State Management**: Zustand
+- **Database**: PostgreSQL
+- **ORM**: Prisma
+- **Real-time**: Socket.io
+- **Authentication**: JWT
+
+## Prerequisites
+
+- Node.js 18+ 
+- PostgreSQL database
+- npm or yarn
+
+## Setup Instructions
+
+### 1. Clone and Install Dependencies
+
+```bash
+npm install
+```
+
+### 2. Set Up Environment Variables
+
+Create a `.env` file in the root directory:
+
+```env
+DATABASE_URL="postgresql://user:password@localhost:5432/chat_app?schema=public"
+JWT_SECRET="your-super-secret-jwt-key-change-in-production"
+```
+
+### 3. Set Up Database
+
+```bash
+# Generate Prisma Client
+npm run db:generate
+
+# Run migrations
+npm run db:migrate
+
+# Seed the database with sample data
+npm run db:seed
+```
+
+### 4. Run the Development Server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The app will be available at `http://localhost:3000`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Default Test Accounts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+After seeding, you can use these accounts:
 
-## Learn More
+- **User 1**: `alice@example.com` / `password123`
+- **User 2**: `bob@example.com` / `password123`
 
-To learn more about Next.js, take a look at the following resources:
+## Project Structure
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+chat-app/
+├── app/                    # Next.js App Router
+│   ├── (auth)/            # Authentication routes
+│   ├── app/               # Main application routes
+│   └── api/               # API routes
+├── components/            # React components
+│   ├── ui/               # Design system components
+│   ├── layout/           # Layout components
+│   └── providers/        # Context providers
+├── features/             # Feature modules
+│   ├── auth/             # Authentication feature
+│   ├── channel/          # Channel feature
+│   ├── message/          # Message feature
+│   └── workspace/        # Workspace feature
+├── lib/                  # Infrastructure
+│   ├── auth.ts           # Authentication utilities
+│   ├── prisma.ts         # Prisma client
+│   └── socket.ts         # Socket.io client
+├── prisma/               # Database schema
+│   ├── schema.prisma     # Prisma schema
+│   └── seed.ts           # Seed script
+├── services/             # API services
+├── store/                # Zustand stores
+└── server.ts             # Custom server with Socket.io
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Architecture
 
-## Deploy on Vercel
+The application follows a layered architecture:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. **Routing Layer** (`app/`) - Handles routing and layouts
+2. **Feature Layer** (`features/`) - Business logic organized by feature
+3. **UI Layer** (`components/`) - Reusable UI components
+4. **State Layer** (`store/`) - Global state management
+5. **Data Access Layer** (`services/`) - API communication
+6. **Infrastructure** (`lib/`) - Core utilities
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Key Concepts
+
+### State-Driven Navigation
+
+Unlike traditional apps, this chat app uses **state for navigation** rather than URL parameters. The active workspace and channel are stored in Zustand stores, not in the URL.
+
+### Bootstrap API
+
+The `/api/bootstrap` endpoint initializes the entire app state in one request, returning:
+- User information
+- Workspaces
+- Active workspace
+- Channels
+- Active channel
+
+### Real-time Updates
+
+Socket.io handles real-time message updates. When a message is sent:
+1. It's saved to the database via API
+2. Socket server broadcasts to channel room
+3. All connected clients receive the update
+
+## Development
+
+### Running in Development
+
+```bash
+npm run dev
+```
+
+### Building for Production
+
+```bash
+npm run build
+npm start
+```
+
+### Database Migrations
+
+```bash
+# Create a new migration
+npm run db:migrate
+
+# Reset database (WARNING: deletes all data)
+npx prisma migrate reset
+```
+
+## API Endpoints
+
+- `POST /api/auth/login` - User login
+- `POST /api/auth/register` - User registration
+- `POST /api/auth/logout` - User logout
+- `GET /api/bootstrap` - Initialize app state
+- `GET /api/channels?workspaceId=...` - Get channels
+- `GET /api/messages?channelId=...` - Get messages
+- `POST /api/messages` - Send a message
+
+## Socket Events
+
+### Client → Server
+- `workspace:join` - Join workspace room
+- `workspace:leave` - Leave workspace room
+- `channel:join` - Join channel room
+- `channel:leave` - Leave channel room
+
+### Server → Client
+- `message:new` - New message received
+- `message:update` - Message updated
+
+## License
+
+MIT

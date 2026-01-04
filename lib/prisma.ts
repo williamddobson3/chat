@@ -1,0 +1,38 @@
+import { PrismaClient } from '@prisma/client'
+import { PrismaPg } from '@prisma/adapter-pg'
+import { Pool } from 'pg'
+
+// Load environment variables
+if (typeof window === 'undefined') {
+  // Server-side only
+  try {
+    require('dotenv').config()
+  } catch (e) {
+    // dotenv not available, use process.env directly
+  }
+}
+
+const globalForPrisma = globalThis as unknown as {
+  prisma: PrismaClient | undefined
+}
+
+const connectionString = process.env.DATABASE_URL
+
+if (!connectionString) {
+  throw new Error(
+    'DATABASE_URL environment variable is not set. Please create a .env file with:\n' +
+    'DATABASE_URL="postgresql://user:password@localhost:5432/chat_app?schema=public"'
+  )
+}
+
+const pool = new Pool({ connectionString })
+const adapter = new PrismaPg(pool)
+
+export const prisma =
+  globalForPrisma.prisma ??
+  new PrismaClient({
+    adapter,
+    log: process.env.NODE_ENV === 'development' ? ['query', 'error', 'warn'] : ['error'],
+  })
+
+if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma
